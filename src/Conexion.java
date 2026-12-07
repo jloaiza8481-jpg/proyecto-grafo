@@ -1,4 +1,3 @@
-
 public class Conexion {
 
     private Sala destino;
@@ -20,5 +19,4 @@ public class Conexion {
     public void setSiguiente(Conexion siguiente) {
         this.siguiente = siguiente;
     }
-
 }

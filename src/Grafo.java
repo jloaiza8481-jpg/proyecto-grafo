@@ -1,4 +1,3 @@
-
 public class Grafo {
 
     private Sala[] salas;
@@ -10,6 +9,11 @@ public class Grafo {
     }
 
     public void agregarSala(Sala nuevaSala) {
+        if (nuevaSala == null) {
+            System.out.println("No se puede agregar una sala nula.");
+            return;
+        }
+
         if (cantidadSalas < salas.length) {
             salas[cantidadSalas] = nuevaSala;
             cantidadSalas++;
@@ -20,6 +24,10 @@ public class Grafo {
     }
 
     public Sala buscarSala(String nombre) {
+        if (nombre == null) {
+            return null;
+        }
+
         for (int i = 0; i < cantidadSalas; i++) {
             if (salas[i].getNombre().equalsIgnoreCase(nombre)) {
                 return salas[i];
@@ -28,13 +36,28 @@ public class Grafo {
         return null;
     }
 
+    private boolean existeConexion(Sala origen, Sala destino) {
+        Conexion actual = origen.getPrimeraConexion();
+        while (actual != null) {
+            if (actual.getDestino() == destino) {
+                return true;
+            }
+            actual = actual.getSiguiente();
+        }
+        return false;
+    }
+
     public void conectarSalas(String nombre1, String nombre2) {
         Sala sala1 = buscarSala(nombre1);
         Sala sala2 = buscarSala(nombre2);
 
         if (sala1 != null && sala2 != null && sala1 != sala2) {
-            sala1.agregarConexion(new Conexion(sala2));
-            sala2.agregarConexion(new Conexion(sala1));
+            if (!existeConexion(sala1, sala2)) {
+                sala1.agregarConexion(new Conexion(sala2));
+            }
+            if (!existeConexion(sala2, sala1)) {
+                sala2.agregarConexion(new Conexion(sala1));
+            }
 
             System.out.println("Puerta conectada entre "
                     + nombre1 + " y " + nombre2);
@@ -71,14 +94,22 @@ public class Grafo {
 
         Cola cola = new Cola(cantidadSalas);
 
+        int inicioIdx = obtenerIndice(inicio);
+        if (inicioIdx == -1) {
+            return;
+        }
+
         cola.encolar(inicio);
-        visitadas[obtenerIndice(inicio)] = true;
+        visitadas[inicioIdx] = true;
 
         boolean encontrado = false;
 
         while (!cola.estaVacia()) {
 
             Sala actual = cola.desencolar();
+            if (actual == null) {
+                continue;
+            }
 
             if (actual == destino) {
                 encontrado = true;
@@ -120,7 +151,12 @@ public class Grafo {
                 break;
             }
 
-            actual = anteriores[obtenerIndice(actual)];
+            int idxActual = obtenerIndice(actual);
+            if (idxActual == -1) {
+                break;
+            }
+
+            actual = anteriores[idxActual];
         }
 
         System.out.println("\nCAMINO ENCONTRADO CON BFS:");

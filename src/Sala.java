@@ -24,6 +24,10 @@ public class Sala {
     }
 
     public void agregarConexion(Conexion nuevaConexion) {
+        if (nuevaConexion == null) {
+            return;
+        }
+
         if (primeraConexion == null) {
             primeraConexion = nuevaConexion;
         } else {
